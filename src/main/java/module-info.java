@@ -1,0 +1,9 @@
+module org.example.meeting {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires jakarta.mail;
+    requires java.logging;
+    opens org.example.meeting to javafx.fxml;
+    opens login to javafx.fxml;
+    exports org.example.meeting;
+}
