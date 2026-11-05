@@ -1,18 +1,54 @@
 package login;
 
+import Databases_Operation.StoreData;
+import ScreenNavigator.ChangeNavi;
+import javafx.animation.PauseTransition;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.text.Text;
+import javafx.stage.Stage;
+import javafx.util.Duration;
 
+import java.util.List;
 import java.util.logging.Logger;
+import Databases_Operation.StoreData;
 
 public class SignInController {
     private String verify_code;
+    BooleanProperty verified = new SimpleBooleanProperty(false);
     @FXML
     private TextField email;
     @FXML
     private TextField confirm_code;
+    @FXML
+    private Text input_message;
+    @FXML
+    private TextField input_account;
+    @FXML
+    private TextField input_password;
+    @FXML
+    private Label account;
+    @FXML
+    private Label password;
+    @FXML
+    private Button confirmed1;
+    @FXML
+    private Label reminder;
+    @FXML
+    private void initialize(){
+        for(Node n: List.of(account,password,input_account,input_password,confirmed1,reminder)){
+            n.visibleProperty().bind(verified);
+            n.managedProperty().bind(verified);
+        }
+    }
     @FXML
     private void OnVerifyButtonClicked(){
         Logger logger=Logger.getLogger(SignInController.class.getName());
@@ -39,8 +75,49 @@ public class SignInController {
         logger.info("user_input:"+user_input);
         if(!user_input.equals(verify_code)){
             logger.warning("Wrong Confirm code");
+            input_message.setText("验证码错误！");
         }else{
             logger.info("Confirmed!");
+            input_message.setText("验证码正确！");
+            PauseTransition pause = new PauseTransition(Duration.seconds(2));
+            pause.setOnFinished(event -> {
+                input_message.setVisible(false);
+                input_message.setManaged(false);
+                verified.set(true);
+                account.setText("初始化账号：");
+                password.setText("初始化密码：");
+            });
+            pause.play();
         }
     }
+    @FXML
+    private void OnConfirmed1ButtonClicked(){
+        Logger logger=Logger.getLogger(SignInController.class.getName());
+        String acc=input_account.getText();
+        String pwd=input_password.getText();
+        logger.info("account:"+acc+",password:"+pwd);
+        StoreData store=new StoreData(acc,pwd);
+        Task<Void> store_task = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                store.insertAccount();
+                return null;
+            }
+        };
+        store_task.setOnSucceeded(event ->
+        {
+            logger.info("Insert succeeded");
+            ChangeNavi cgn=new ChangeNavi();
+            Stage stage=(Stage) input_account.getScene().getWindow();
+            stage.setScene(cgn.switchpage("/org/example/meeting/login-view.fxml",null));
+        });
+        store_task.setOnFailed(event ->
+        {
+            logger.info("Insert failed");
+        }
+        );
+        new Thread(store_task).start();
+    }
+
+
 }

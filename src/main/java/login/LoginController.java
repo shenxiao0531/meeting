@@ -15,11 +15,9 @@ public class LoginController {
     private Button btn;
     @FXML
     private void OnSignInButtonClicked() {
-        Logger logger=Logger.getLogger("LoginController");
         ChangeNavi cn = new ChangeNavi();
         signup_scene=cn.switchpage("/"+package_name+"/signin-view.fxml",signup_scene);
         Stage stage=(Stage) btn.getScene().getWindow();
-        Stage redirect_stage=stage;
         stage.setScene(signup_scene);
     }
 }

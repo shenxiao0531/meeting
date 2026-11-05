@@ -3,16 +3,23 @@
 <?import java.lang.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="login.SignInController">
    <children>
-      <Button id="release_code" layoutX="398.0" layoutY="120.0" mnemonicParsing="false" text="发送验证码"
-      onAction="#OnVerifyButtonClicked"/>
+      <Button fx:id="release_code" layoutX="398.0" layoutY="120.0" mnemonicParsing="false" onAction="#OnVerifyButtonClicked" text="发送验证码" />
       <TextField fx:id="email" layoutX="177.0" layoutY="120.0" />
-      <Label   layoutX="117.0" layoutY="120.0" prefHeight="30.0" prefWidth="54.0" text="邮箱" />
-      <Label  layoutX="117.0" layoutY="200.0" prefHeight="30.0" prefWidth="54.0" text="验证码" />
+      <Label layoutX="117.0" layoutY="120.0" prefHeight="30.0" prefWidth="54.0" text="邮箱" />
+      <Label layoutX="117.0" layoutY="200.0" prefHeight="30.0" prefWidth="54.0" text="验证码" />
       <TextField fx:id="confirm_code" layoutX="177.0" layoutY="200.0" />
-      <Button fx:id="confirmed" layoutX="398.0" layoutY="200.0" mnemonicParsing="false" text="确定"
-      onAction="#OnConfirmedButtonClicked"/>
+      <Button fx:id="confirmed" layoutX="398.0" layoutY="200.0" mnemonicParsing="false" onAction="#OnConfirmedButtonClicked" text="确定" />
+      <Text fx:id="input_message" layoutX="177.0" layoutY="285.0" strokeType="OUTSIDE" strokeWidth="0.0" wrappingWidth="202.0" />
+      <TextField fx:id="input_account" layoutX="177.0" layoutY="279.0" />
+      <TextField fx:id="input_password" layoutX="177.0" layoutY="330.0" />
+      <Label fx:id="account" layoutX="63.0" layoutY="279.0" prefHeight="30.0" prefWidth="102.0" />
+      <Label fx:id="password" layoutX="63.0" layoutY="330.0" prefHeight="30.0" prefWidth="102.0" />
+      <Button fx:id="confirmed1" layoutX="398.0" layoutY="330.0" mnemonicParsing="false" onAction="#OnConfirmed1ButtonClicked" prefHeight="30.0" prefWidth="126.0" text="确定并返回登陆"
+      />
+      <Label fx:id="reminder" layoutX="398.0" layoutY="279.0" prefHeight="30.0" prefWidth="126.0" text="请牢记账号和密码" />
    </children>
 </AnchorPane>
