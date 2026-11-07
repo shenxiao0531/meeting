@@ -1,13 +1,17 @@
 package login;
 
+import Databases_Operation.SearchData;
 import Databases_Operation.StoreData;
 import ScreenNavigator.ChangeNavi;
+import ScreenNavigator.PopScreen;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -16,7 +20,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-
+import Error.ErrorController;
 import java.util.List;
 import java.util.logging.Logger;
 import Databases_Operation.StoreData;
@@ -91,33 +95,46 @@ public class SignInController {
         }
     }
     @FXML
-    private void OnConfirmed1ButtonClicked(){
-        Logger logger=Logger.getLogger(SignInController.class.getName());
-        String acc=input_account.getText();
-        String pwd=input_password.getText();
-        logger.info("account:"+acc+",password:"+pwd);
-        StoreData store=new StoreData(acc,pwd);
-        Task<Void> store_task = new Task<Void>() {
-            @Override
-            protected Void call() throws Exception {
-                store.insertAccount();
-                return null;
+    private void OnConfirmed1ButtonClicked() {
+        Logger logger = Logger.getLogger(SignInController.class.getName());
+        String acc = input_account.getText();
+        String pwd = input_password.getText();
+        logger.info("account:" + acc + ",password:" + pwd);
+        Stage mainstage = (Stage) confirmed1.getScene().getWindow();
+        StoreData store = new StoreData(acc, pwd);
+        if (store.JustAccount(acc).equals("ALREADY EXISTS")) {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/Error/Error-view.fxml"));
+                Parent root=loader.load();
+                ErrorController controller = loader.getController();
+                controller.setMessage("Account Already Exists");
+                Stage err_stg=new PopScreen().PopScreen(mainstage,root,"Error-002");
+                err_stg.showAndWait();
+                return;
+            }catch (Exception e){
+                logger.warning("cannot show error page"+e.getMessage());
+                return;
             }
-        };
-        store_task.setOnSucceeded(event ->
-        {
-            logger.info("Insert succeeded");
-            ChangeNavi cgn=new ChangeNavi();
-            Stage stage=(Stage) input_account.getScene().getWindow();
-            stage.setScene(cgn.switchpage("/org/example/meeting/login-view.fxml",null));
-        });
-        store_task.setOnFailed(event ->
-        {
-            logger.info("Insert failed");
         }
-        );
-        new Thread(store_task).start();
-    }
-
-
+            Task<Void> store_task = new Task<Void>() {
+                @Override
+                protected Void call() throws Exception {
+                    store.insertAccount();
+                    return null;
+                }
+            };
+            store_task.setOnSucceeded(event ->
+            {
+                logger.info("Insert succeeded");
+                ChangeNavi cgn = new ChangeNavi();
+                Stage stage = (Stage) input_account.getScene().getWindow();
+                stage.setScene(cgn.switchpage("/org/example/meeting/login-view.fxml", null));
+            });
+            store_task.setOnFailed(event ->
+                    {
+                        logger.info("Insert failed");
+                    }
+            );
+            new Thread(store_task).start();
+        }
 }

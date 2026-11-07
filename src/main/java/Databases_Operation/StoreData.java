@@ -31,11 +31,20 @@ public class StoreData {
             logger.severe("cannot connect to database:"+ex.getMessage());
         }
     }
-    public void SearchAccount(){
+    public String JustAccount(String account){
         Logger logger =Logger.getGlobal();
-
-
+        try{
+            Connection con = DriverManager.getConnection(url,user,this.password);
+            String sql="SELECT 1 FROM MEMBER WHERE ACCOUNT=? ";
+            PreparedStatement pst=con.prepareStatement(sql);
+            pst.setString(1,account);
+            ResultSet rs=pst.executeQuery();
+            if(rs.next())
+                return "ALREADY EXISTS";
+            return "NOT EXISTS";
+        }catch(SQLException ex){
+            logger.severe("cannot connect to database:"+ex.getMessage());
+            return "ERROR OCCURED";
+        }
     }
-
-
 }

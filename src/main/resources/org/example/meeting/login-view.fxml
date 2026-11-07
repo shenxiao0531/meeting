@@ -10,11 +10,11 @@
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="login.LoginController">
    <children>
-      <TextField layoutX="223.0" layoutY="163.0" />
-      <TextField layoutX="223.0" layoutY="200.0" />
-      <Label fx:id="account" layoutX="178.0" layoutY="168.0" text="账号" />
-      <Label fx:id="password" layoutX="178.0" layoutY="205.0" text="密码" />
-      <Button fx:id="confirmed" layoutX="174.0" layoutY="273.0" mnemonicParsing="false" text="确认"/>
+      <TextField fx:id="account"  layoutX="223.0" layoutY="163.0" />
+      <TextField fx:id="password" layoutX="223.0" layoutY="200.0" />
+      <Label layoutX="178.0" layoutY="168.0" text="账号" />
+      <Label  layoutX="178.0" layoutY="205.0" text="密码" />
+      <Button fx:id="confirmed" layoutX="174.0" layoutY="273.0" mnemonicParsing="false" text="确认" onAction="#OnSiunupConnfirmedButtonClicked"/>
       <Button fx:id="btn" id="btn" layoutX="375.0" layoutY="273.0" mnemonicParsing="false" text="注册"
       onAction="#OnSignInButtonClicked"/>
       <Label alignment="CENTER" contentDisplay="CENTER" layoutX="178.0" layoutY="53.0" prefHeight="86.0" prefWidth="247.0" text="茶话会议" textOverrun="WORD_ELLIPSIS">
