@@ -41,4 +41,16 @@ public class SearchData {
             Logger.getGlobal().log(Level.SEVERE,"Cannot reset\n"+ex.getMessage(),ex);
         }
     }
+    public void SetIsHost(String account){
+        try{
+            Logger logger =Logger.getLogger("LoginController");
+            Connection con=DriverManager.getConnection(url,user,this.password);
+            String sql="";
+        }catch(SQLException ex){
+            Logger.getGlobal().log(Level.SEVERE,"Cannot update ishost\n"+ex.getMessage(),ex);
+        }
+
+    }
+
+
 }

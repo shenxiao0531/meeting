@@ -9,11 +9,10 @@
    <children>
       <MenuButton fx:id="show_msg" layoutY="-1.0" mnemonicParsing="false" text="MenuButton">
          <items>
-            <MenuItem   fx:id="change_account"  mnemonicParsing="false" text="切换账号" onAction="#ChangeAccount" />
+            <MenuItem fx:id="change_account" mnemonicParsing="false" onAction="#ChangeAccount" text="切换账号" />
          </items>
       </MenuButton>
-      <Button fx:id="quick_meeting" layoutX="163.0" layoutY="119.0" mnemonicParsing="false" prefHeight="134.0" prefWidth="173.0" text="快速会议"
-      onAction="#OnQuickMeetingButtonClicked">
+      <Button fx:id="quick_meeting" layoutX="163.0" layoutY="119.0" mnemonicParsing="false" onAction="#OnQuickMeetingButtonClicked" prefHeight="134.0" prefWidth="173.0" text="快速会议">
          <font>
             <Font size="32.0" />
          </font>
@@ -28,11 +27,11 @@
             <Font size="32.0" />
          </font>
       </Button>
-      <Button fx:id="confirm" layoutX="250.0" layoutY="392.0" mnemonicParsing="false" text="确定" />
-      <TextField fx:id="input_password" layoutX="250.0" layoutY="332.0"  />
-      <TextField fx:id="input_num" layoutX="250.0" layoutY="362.0" />
-      <CheckBox fx:id="using_password" layoutX="250.0" layoutY="311.0" mnemonicParsing="false" text="使用密码" onAction="#UsingPassword" />
+      <Button fx:id="confirm" layoutX="250.0" layoutY="392.0" mnemonicParsing="false" onAction="#OnConfirmButtonClicked" text="确定" />
+      <TextField fx:id="input_password" layoutX="250.0" layoutY="332.0" />
+      <CheckBox fx:id="using_password" layoutX="250.0" layoutY="311.0" mnemonicParsing="false" onAction="#UsingPassword" text="使用密码" />
       <Label fx:id="password" layoutX="200.0" layoutY="332.0" prefHeight="30.0" prefWidth="50.0" text="密码：" />
       <Label fx:id="meeting_num" layoutX="185.0" layoutY="362.0" prefHeight="30.0" prefWidth="65.0" text="会议号：" />
+      <Label fx:id="gene_num" layoutX="250.0" layoutY="362.0" prefHeight="30.0" prefWidth="202.0" />
    </children>
 </AnchorPane>
