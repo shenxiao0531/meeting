@@ -19,12 +19,13 @@ public class StoreData {
         Logger logger =Logger.getGlobal();
         try{
             Connection con= DriverManager.getConnection(url,user,password);
-            String sql="INSERT INTO MEMBER(ACCOUNT,PASSWORD,ISHOST,INMEETING) VALUES(?,?,?,?)";
+            String sql="INSERT INTO MEMBER(ACCOUNT,PASSWORD,ISHOST,INMEETING,ISLOGIN) VALUES(?,?,?,?,?)";
             PreparedStatement pst=con.prepareStatement(sql);
             pst.setString(1,this.account);
             pst.setString(2,this.password1);
             pst.setBoolean(3,false);
             pst.setBoolean(4,false);
+            pst.setBoolean(5,false);
             pst.executeUpdate();
             logger.info("Inserted data into MEMBER");
         }catch(SQLException ex){
@@ -47,4 +48,7 @@ public class StoreData {
             return "ERROR OCCURED";
         }
     }
+
+
+
 }

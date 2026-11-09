@@ -1,6 +1,7 @@
 package Databases_Operation;
 
 import java.sql.*;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import Error.ErrorController;
 import ScreenNavigator.PopScreen;
@@ -16,18 +17,28 @@ public class SearchData {
         Logger logger =Logger.getGlobal();
         try{
             Connection con = DriverManager.getConnection(url,user,this.password);
-            String sql="SELECT 1 FROM MEMBER WHERE ACCOUNT=? AND PASSWORD=?";
+            String sql="UPDATE MEMBER SET ISLOGIN=?   WHERE ACCOUNT=? AND PASSWORD=?";
             PreparedStatement pst=con.prepareStatement(sql);
-            pst.setString(1,account);
-            pst.setString(2,password);
-            ResultSet rs=pst.executeQuery();
-            if(rs.next())
-                return "FOUND";
-            return "NOTFOUND";
+            pst.setBoolean(1,true);
+            pst.setString(2,account);
+            pst.setString(3,password);
+            int affected_rows=pst.executeUpdate();
+            return affected_rows>0? "FOUND":"NOTFOUND";
         }catch(SQLException ex){
             logger.severe("cannot connect to database:"+ex.getMessage());
             return "ERROR OCCURED";
         }
     }
-
+    public void resetLogin(){
+        try{
+            Logger logger =Logger.getLogger("LoginController");
+            Connection con =DriverManager.getConnection(url,user,this.password);
+            String sql="UPDATE MEMBER SET ISLOGIN=0 WHERE ISLOGIN=1";
+            PreparedStatement pst=con.prepareStatement(sql);
+            pst.executeUpdate();
+            logger.info("Reset Success");
+        }catch(SQLException ex){
+            Logger.getGlobal().log(Level.SEVERE,"Cannot reset\n"+ex.getMessage(),ex);
+        }
+    }
 }

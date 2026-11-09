@@ -1,6 +1,7 @@
 package login;
 
 import Databases_Operation.SearchData;
+import Meeting_Main.MainMenuController;
 import ScreenNavigator.ChangeNavi;
 import ScreenNavigator.PopScreen;
 import javafx.concurrent.Task;
@@ -36,6 +37,7 @@ public class LoginController {
         String account = this.account.getText();
         String password = this.password.getText();
         SearchData sd = new SearchData();
+        Stage main=(Stage) btn.getScene().getWindow();
         Task<String> task =new Task<String>() {
             @Override
             protected String call() throws Exception {
@@ -46,6 +48,15 @@ public class LoginController {
             logger.info("can access to database");
             if(task.getValue().equals("FOUND")){
                 logger.info("account found");
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/Main/MainMenu-view.fxml"));
+                try{
+                    Parent root=loader.load();
+                    MainMenuController controller=loader.getController();
+                    controller.setShow_msg(account);
+                    main.setScene(new Scene(root));
+                }catch(Exception ex){
+                    logger.severe("Canot load menu page\n"+ex.getMessage());
+                }
             }else if(task.getValue().equals("NOTFOUND")){
                 logger.info("account not found");
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/Error/Error-view.fxml"));
@@ -54,7 +65,6 @@ public class LoginController {
                     ErrorController errorController = loader.getController();
                     errorController.setMessage("account not found");
                     PopScreen popScreen=new PopScreen();
-                    Stage main=(Stage) btn.getScene().getWindow();
                     Stage err_stage=popScreen.PopScreen(main,root,"Error-001");
                     err_stage.showAndWait();
                 }catch (Exception ex){

@@ -1,5 +1,6 @@
 package org.example.meeting;
 
+import Databases_Operation.SearchData;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -16,7 +17,10 @@ public class HelloApplication extends Application {
         stage.setScene(scene);
         stage.show();
     }
-
+    @Override
+    public void stop(){
+        new SearchData().resetLogin();
+    }
 
 
 
