@@ -33,7 +33,7 @@ public class SearchData {
         try{
             Logger logger =Logger.getLogger("LoginController");
             Connection con =DriverManager.getConnection(url,user,this.password);
-            String sql="UPDATE MEMBER SET ISLOGIN=0 WHERE ISLOGIN=1";
+            String sql="UPDATE MEMBER SET ISLOGIN=0 WHERE ISLOGIN=1 OR INMEETING=1";
             PreparedStatement pst=con.prepareStatement(sql);
             pst.executeUpdate();
             logger.info("Reset Success");
@@ -45,7 +45,11 @@ public class SearchData {
         try{
             Logger logger =Logger.getLogger("LoginController");
             Connection con=DriverManager.getConnection(url,user,this.password);
-            String sql="";
+            String sql="UPDATE MEMBER SET ISHOST=? WHERE ACCOUNT=?";
+            PreparedStatement pst=con.prepareStatement(sql);
+            pst.setBoolean(1,true);
+            pst.setString(2,account);
+            pst.executeUpdate();
         }catch(SQLException ex){
             Logger.getGlobal().log(Level.SEVERE,"Cannot update ishost\n"+ex.getMessage(),ex);
         }
