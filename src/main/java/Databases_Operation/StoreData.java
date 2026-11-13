@@ -48,6 +48,23 @@ public class StoreData {
             return "ERROR OCCURED";
         }
     }
+    public void Store_Meeting(String host_num,String host_account,String host_password){
+        Logger logger =Logger.getGlobal();
+        try{
+            Connection con =DriverManager.getConnection(url,user,this.password);
+            String sql="INSERT INTO ROOM(HOSTNUM,HOSTNAME,PASSWORD) VALUES(?,?,?)";
+            PreparedStatement pst=con.prepareStatement(sql);
+            pst.setString(1,host_num);
+            pst.setString(2,host_account);
+            pst.setString(3,host_password);
+            pst.executeUpdate();
+        }catch(SQLException ex){
+            logger.severe("cannot connect to database:"+ex.getMessage());
+        }
+
+
+
+    }
 
 
 

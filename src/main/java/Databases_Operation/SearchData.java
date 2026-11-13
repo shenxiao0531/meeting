@@ -1,5 +1,6 @@
 package Databases_Operation;
 
+import java.security.PublicKey;
 import java.sql.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -34,8 +35,9 @@ public class SearchData {
             Logger logger =Logger.getLogger("LoginController");
             Connection con =DriverManager.getConnection(url,user,this.password);
             String sql="UPDATE MEMBER SET ISLOGIN=0 WHERE ISLOGIN=1 OR INMEETING=1";
-            PreparedStatement pst=con.prepareStatement(sql);
-            pst.executeUpdate();
+            String sql1="TRUNCATE TABLE ROOM";
+            con.prepareStatement(sql).executeUpdate();
+            con.prepareStatement(sql1).executeUpdate();
             logger.info("Reset Success");
         }catch(SQLException ex){
             Logger.getGlobal().log(Level.SEVERE,"Cannot reset\n"+ex.getMessage(),ex);
@@ -53,8 +55,18 @@ public class SearchData {
         }catch(SQLException ex){
             Logger.getGlobal().log(Level.SEVERE,"Cannot update ishost\n"+ex.getMessage(),ex);
         }
-
     }
-
+    public void offline(String account){
+        try {
+            Logger logger = Logger.getLogger("LoginController");
+            Connection con = DriverManager.getConnection(url, user, this.password);
+            String sql = "DELETE FROM ROOM WHERE HOSTNAME=?";
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setString(1,account);
+            pst.executeUpdate();
+        }catch(SQLException ex){
+            Logger.getGlobal().log(Level.SEVERE,"Cannot update offline\n"+ex.getMessage(),ex);
+        }
+    }
 
 }

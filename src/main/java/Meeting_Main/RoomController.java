@@ -1,5 +1,7 @@
 package Meeting_Main;
 
+import Databases_Operation.SearchData;
+import Databases_Operation.StoreData;
 import ScreenNavigator.PopScreen;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -17,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import Databases_Operation.StoreData;
 
 public class RoomController {
     @FXML
@@ -30,6 +33,7 @@ public class RoomController {
     private String host_account;
     private String meet_password;
     public Runnable runnable;
+    public Runnable OnEndMeeting;
     public void getInfo(String meet_password,String account,String host_num){
         this.meet_password = meet_password;
         this.host_account = account;
@@ -45,13 +49,24 @@ public class RoomController {
         }));
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
-//         Platform.runLater(()->{
-//                 Stage main=(Stage) show_time.getScene().getWindow();
-//            main.setOnCloseRequest(event -> {
-//                event.consume();
-//                handleExit();
-//            });
-//        });
+        Task<Void> add_meeting=new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                StoreData sd=new StoreData(null,null);
+                sd.Store_Meeting(meet_num.getText(),host_account,meet_password);
+                return null;
+            }
+        };
+        add_meeting.setOnSucceeded(event -> {Logger.getGlobal().log(Level.INFO,"Add meeting to store");});
+        add_meeting.setOnFailed(event -> {Logger.getGlobal().log(Level.WARNING,"Failed to add meeting to store");});
+        new Thread(add_meeting).start();
+        Platform.runLater(()->{
+                 Stage main=(Stage) show_time.getScene().getWindow();
+            main.setOnCloseRequest(event -> {
+                event.consume();
+                handleExit();
+            });
+        });
     }
     private void updateElapsed(){
         long elapsed = Duration.between(start, Instant.now()).getSeconds();
@@ -67,6 +82,9 @@ public class RoomController {
     public void setOnReturn(Runnable action){
         this.runnable=action;
     }
+    public void SetOnEndMeeting(Runnable action){
+        this.OnEndMeeting=action;
+    }
     private void handleExit(){
         Logger logger=Logger.getLogger("Meeting_Main");
         logger.info("Reminding host now");
@@ -79,13 +97,19 @@ public class RoomController {
             stage.showAndWait();
             if(controller.IsTogether()) {
                 timeline.stop();
+                SearchData sd = new SearchData();
+                sd.offline(account.getText());
+                Logger.getLogger("Meeting_Main").log(Level.INFO,"Meeting is offline");
                 Platform.exit();
             }else stage.close();
         }catch(Exception e){
-            logger.severe("Cannot load reminder page\n"+e.getMessage());
+            logger.severe("Cannot load reminder page or is not offline\n"+e.getMessage());
         }
     }
-
+    @FXML
+    private void OnEndButtonClicked(){
+        if(OnEndMeeting!=null)  OnEndMeeting.run();
+    }
 
 
 

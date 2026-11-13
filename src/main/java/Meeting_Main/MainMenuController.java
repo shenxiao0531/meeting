@@ -22,6 +22,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import Error.ErrorController;
+import Databases_Operation.SearchData;
 public class MainMenuController {
     @FXML
     private MenuButton show_msg;
@@ -109,8 +110,9 @@ public class MainMenuController {
             FXMLLoader Loader= new FXMLLoader(getClass().getResource("/Main/Room-view.fxml"));
             Parent root = Loader.load();
             roomController = Loader.getController();
-            roomController.getInfo(account, host_password,gene_num.getText());
+            roomController.getInfo(host_password,account,gene_num.getText());
             roomController.setOnReturn(this::TurnToMenu);
+            roomController.SetOnEndMeeting(this::ShutToMenu);
             roomstage=new Stage();
             roomstage.setScene(new Scene(root));
             roomstage.show();
@@ -125,7 +127,13 @@ public class MainMenuController {
         roomstage.hide();
         menustage.show();
     }
-
+    public void ShutToMenu(){
+        roomstage.close();
+        roomstage=null;
+        SearchData sd = new SearchData();
+        sd.offline(account);
+        menustage.show();
+    }
     @FXML
     private void OnConfirmButtonClicked() {
         Logger logger=Logger.getLogger(MainMenuController.class.getName());
