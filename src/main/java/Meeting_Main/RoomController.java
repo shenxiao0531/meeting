@@ -6,12 +6,15 @@ import ScreenNavigator.PopScreen;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.stage.Stage;
 import java.time.Duration;
 import java.time.Instant;
@@ -30,6 +33,10 @@ public class RoomController {
     private Label meet_num;
     @FXML
     private Label show_time;
+    @FXML
+    private ListView<String> members_list;
+    public String role;
+    private ObservableList<String> member= FXCollections.observableArrayList();
     private String host_account;
     private String meet_password;
     public Runnable runnable;
@@ -39,6 +46,7 @@ public class RoomController {
         this.host_account = account;
         this.meet_num.setText(host_num);
     }
+    public void setRole(String role) {this.role=role;}
     @FXML
     private void initialize(){
         account.setText(host_account);
@@ -60,6 +68,8 @@ public class RoomController {
         add_meeting.setOnSucceeded(event -> {Logger.getGlobal().log(Level.INFO,"Add meeting to store");});
         add_meeting.setOnFailed(event -> {Logger.getGlobal().log(Level.WARNING,"Failed to add meeting to store");});
         new Thread(add_meeting).start();
+        member.add(host_account);
+        members_list.setItems(member);
         Platform.runLater(()->{
                  Stage main=(Stage) show_time.getScene().getWindow();
             main.setOnCloseRequest(event -> {
@@ -85,7 +95,7 @@ public class RoomController {
     public void SetOnEndMeeting(Runnable action){
         this.OnEndMeeting=action;
     }
-    private void handleExit(){
+    public void handleExit(){
         Logger logger=Logger.getLogger("Meeting_Main");
         logger.info("Reminding host now");
         FXMLLoader loader=new FXMLLoader(getClass().getResource("/Error/reminder-view.fxml"));

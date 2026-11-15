@@ -68,5 +68,18 @@ public class SearchData {
             Logger.getGlobal().log(Level.SEVERE,"Cannot update offline\n"+ex.getMessage(),ex);
         }
     }
-
+    public String searchMeeting(String host_num){
+        try {
+            Logger logger = Logger.getLogger("LoginController");
+            Connection con = DriverManager.getConnection(url, user, this.password);
+            String sql = "SELECT 1 FROM ROOM WHERE HOSTNUM=?";
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setString(1,host_num);
+            int affected_rows=pst.executeUpdate();
+            return affected_rows>0? "FOUND":"NOTFOUND";
+        }catch(SQLException ex){
+            Logger.getGlobal().log(Level.SEVERE,"Cannot update offline\n"+ex.getMessage(),ex);
+            return "ERROR OCCURED";
+        }
+    }
 }
