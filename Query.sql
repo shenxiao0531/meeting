@@ -1,1 +1,2 @@
-DELETE  FROM room WHERE HOSTNAME='shenxiao';
+DELETE FROM rmem;
+DELETE FROM room;

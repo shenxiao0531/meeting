@@ -2,6 +2,7 @@ package Meeting_Main;
 
 import Databases_Operation.SearchData;
 import Databases_Operation.StoreData;
+import Mapper.MeetingRegistry;
 import ScreenNavigator.PopScreen;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -13,6 +14,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
@@ -35,21 +37,28 @@ public class RoomController {
     private Label show_time;
     @FXML
     private ListView<String> members_list;
+    @FXML
+    private Button onend;
     public String role;
-    private ObservableList<String> member= FXCollections.observableArrayList();
+    public MeetingRegistry.RoomSession roomSession;
+    public final ObservableList<String> member= FXCollections.observableArrayList();
     private String host_account;
     private String meet_password;
     public Runnable runnable;
     public Runnable OnEndMeeting;
     public void getInfo(String meet_password,String account,String host_num){
+        Logger logger=Logger.getLogger("Meeting_Main");
         this.meet_password = meet_password;
         this.host_account = account;
         this.meet_num.setText(host_num);
+        logger.info("Add host account to list:"+host_account);
+        this.account.setText(host_account);
+        if(role.equals("HOST")) onend.setText("结束会议");
+        else onend.setText("离开会议");
     }
     public void setRole(String role) {this.role=role;}
     @FXML
     private void initialize(){
-        account.setText(host_account);
         start = Instant.now();
         runnable=null;
         timeline = new Timeline(new KeyFrame(javafx.util.Duration.seconds(1), event -> {
@@ -68,8 +77,6 @@ public class RoomController {
         add_meeting.setOnSucceeded(event -> {Logger.getGlobal().log(Level.INFO,"Add meeting to store");});
         add_meeting.setOnFailed(event -> {Logger.getGlobal().log(Level.WARNING,"Failed to add meeting to store");});
         new Thread(add_meeting).start();
-        member.add(host_account);
-        members_list.setItems(member);
         Platform.runLater(()->{
                  Stage main=(Stage) show_time.getScene().getWindow();
             main.setOnCloseRequest(event -> {
@@ -84,6 +91,11 @@ public class RoomController {
         long minutes = elapsed%3600/60;
         long seconds = elapsed%60;
         show_time.setText(String.format("%02d:%02d:%02d", hours, minutes, seconds));
+    }
+    public void bindSession(MeetingRegistry.RoomSession roomSession,String account){
+            this.roomSession=roomSession;
+            this.host_account=account;
+            this.members_list.setItems(MeetingRegistry.getMember());
     }
     @FXML
     private void OnReturnButtonClicked(){

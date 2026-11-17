@@ -53,11 +53,17 @@ public class StoreData {
         try{
             Connection con =DriverManager.getConnection(url,user,this.password);
             String sql="INSERT INTO ROOM(HOSTNUM,HOSTNAME,PASSWORD) VALUES(?,?,?)";
+            String sql1="INSERT INTO RMEM(HOSTNUM,ACCOUNT,ROLE) VALUES(?,?,?)";
             PreparedStatement pst=con.prepareStatement(sql);
             pst.setString(1,host_num);
             pst.setString(2,host_account);
             pst.setString(3,host_password);
             pst.executeUpdate();
+            PreparedStatement pst1=con.prepareStatement(sql1);
+            pst1.setString(1,host_num);
+            pst1.setString(2,host_account);
+            pst1.setString(3,"HOST");
+            pst1.executeUpdate();
         }catch(SQLException ex){
             logger.severe("cannot connect to database:"+ex.getMessage());
         }

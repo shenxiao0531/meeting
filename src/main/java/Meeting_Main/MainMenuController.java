@@ -1,5 +1,6 @@
 package Meeting_Main;
 
+import Mapper.MeetingRegistry;
 import ScreenNavigator.ChangeNavi;
 import ScreenNavigator.PopScreen;
 import javafx.animation.KeyFrame;
@@ -7,6 +8,7 @@ import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -17,6 +19,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import login.LoginController;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Random;
 import java.util.logging.Level;
@@ -61,6 +64,7 @@ public class MainMenuController {
     BooleanProperty verified = new SimpleBooleanProperty(false);
     BooleanProperty roomverified = new SimpleBooleanProperty(false);
     BooleanProperty attendingverified = new SimpleBooleanProperty(false);
+    BooleanProperty usingpasswordverified = new SimpleBooleanProperty(false);
     private String host_num;
     private Stage menustage;
     private Stage roomstage;
@@ -70,6 +74,7 @@ public class MainMenuController {
     public void setShow_msg(String account) {
         this.account = account;
         this.show_msg.setText("你好" + account);
+        FindExistingRoom();
     }
 
     @FXML
@@ -78,9 +83,13 @@ public class MainMenuController {
             n.visibleProperty().bind(verified);
             n.managedProperty().bind(verified);
         }
-        for(Node n1:List.of(input_password_attend,input_num,numlabel,passwordreminder,confirm1,confirm2)) {
+        for(Node n1:List.of(input_num,numlabel,confirm1)) {
             n1.visibleProperty().bind(attendingverified);
             n1.managedProperty().bind(attendingverified);
+        }
+        for(Node n2:List.of(input_password_attend,passwordreminder,confirm2)) {
+            n2.visibleProperty().bind(usingpasswordverified);
+            n2.managedProperty().bind(usingpasswordverified);
         }
         turntoroom.visibleProperty().bind(roomverified);
         turntoroom.managedProperty().bind(roomverified);
@@ -139,10 +148,10 @@ public class MainMenuController {
             FXMLLoader Loader= new FXMLLoader(getClass().getResource("/Main/Room-view.fxml"));
             Parent root = Loader.load();
             roomController = Loader.getController();
+            roomController.setRole("Host");
             roomController.getInfo(host_password,account,gene_num.getText());
             roomController.setOnReturn(this::TurnToMenu);
             roomController.SetOnEndMeeting(this::ShutToMenu);
-            roomController.setRole("Host");
             roomstage=new Stage();
             roomstage.setScene(new Scene(root));
             roomstage.show();
@@ -170,12 +179,84 @@ public class MainMenuController {
     private void OnConfirmButtonClicked() {
         Logger logger=Logger.getLogger(MainMenuController.class.getName());
         FlipThrough();
+        new SearchData().SetRole(account,"HOST");
+        MeetingRegistry.RoomSession roomSession=MeetingRegistry.register(gene_num.getText(),account,roomstage,menustage);
+        MeetingRegistry.getMember().add(account);
+        roomController.bindSession(roomSession,account);
         logger.info("Turn to Room");
     }
     @FXML
+    private void OnConfirm1ButtonClicked() {
+            Logger logger=Logger.getLogger(MainMenuController.class.getName());
+            String search_num=input_num.getText();
+            logger.info("Searching for "+search_num);
+            Task<String> search_task=new Task<String>() {
+                @Override
+                protected String call() throws Exception {
+                    SearchData sd = new SearchData();
+                    return sd.searchMeeting(search_num);
+                }
+            };
+            search_task.setOnSucceeded(e -> {
+                switch(search_task.getValue()){
+                    case("NotUsePassword")->{
+                        usingpasswordverified.set(false);
+                        logger.info("Not use password");
+                        Get_room_page(search_num,null);
+                    }
+                    case("ErrorOccurred")->{}
+                    default -> {
+                        usingpasswordverified.set(true);
+                        logger.info("Use password");
+                        String getPassword=input_password_attend.getText();
+                        confirm2.setOnAction(event ->{
+                                if(getPassword.equals(search_task.getValue())){
+                                   Get_room_page(search_num,getPassword);
+                                }
+                        });
+                    }
+                }
+            });
+            new Thread(search_task).start();
+            search_task.setOnFailed(e -> {logger.severe("Unknown error occurred");});
+        }
+    private void FindExistingRoom(){
+        Logger logger=Logger.getLogger(MainMenuController.class.getName());
+        MeetingRegistry.RoomSession rs=MeetingRegistry.GetHostMeeting(account);
+        if(rs==null){
+            logger.info("Find no existing room");
+            return;
+        }
+        logger.info("Find existing room");
+        this.host_num=rs.host_num();
+        this.roomstage=rs.roomstage();
+        this.menustage=rs.menustage();
+        roomverified.set(true);
+    }
+    private void Get_room_page(String search_num,String search_password) {
+        MeetingRegistry.RoomSession rs = MeetingRegistry.GetMeeting(search_num);
+        Logger logger=Logger.getLogger(MainMenuController.class.getName());
+        try {
+            FXMLLoader Loader = new FXMLLoader(getClass().getResource("/Main/Room-view.fxml"));
+            Parent root=Loader.load();
+            MeetingRegistry.getMember().add(account);
+            RoomController roomController = Loader.getController();
+            roomController.bindSession(rs,account);
+            roomController.setRole("ATTENDEE");
+            roomController.getInfo(search_password,account,search_num);
+            Stage attendeeStage=new Stage();
+            attendeeStage.setScene(new Scene(root));
+            attendeeStage.show();
+            menustage.hide();
+        }catch (Exception ex) {
+            logger.severe(ex.getMessage());
+        }
+    }
+
+    @FXML
     private void OnReturnToRoomButtonClicked() {
         Logger logger=Logger.getLogger(MainMenuController.class.getName());
-        if(menustage==null) {
+        if(roomstage==null) {
             logger.severe("Exception:Button showed while room is not exist!");
             return;
         }
@@ -183,34 +264,25 @@ public class MainMenuController {
         menustage.hide();
         }
      @FXML
-    private void OnAttendButtonClicked(){
-        Logger logger=Logger.getLogger(MainMenuController.class.getName());
-        attendingverified.set(true);
-        RoomController attendController = new RoomController();
-        attendController.setRole("Attendance");
-        verified.set(false);
-        if(roomstage!=null||roomstage_attender!=null) {
-            logger.warning("You have a meeting is on host!");
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Error/Error-view.fxml"));
-            try{
-                Parent root=loader.load();
-                ErrorController controller =loader.getController();
-                controller.setMessage("你正在主持一场会议或参加别的会议，无法参加会议！");
-                new PopScreen().PopScreen(menustage, root, "Error-004");
-            }catch (Exception e){
-                logger.severe("Cannot report error 004"+e.getMessage());
-            }
-            return;
-        }
-
-
-
-
+    private void OnAttendButtonClicked() {
+         Logger logger = Logger.getLogger(MainMenuController.class.getName());
+         attendingverified.set(true);
+         verified.set(false);
+         if (roomstage != null || roomstage_attender != null) {
+             logger.warning("You have a meeting is on host!");
+             FXMLLoader loader = new FXMLLoader(getClass().getResource("/Error/Error-view.fxml"));
+             try {
+                 Parent root = loader.load();
+                 ErrorController controller = loader.getController();
+                 controller.setMessage("你正在主持一场会议或参加别的会议，无法参加会议！");
+                 new PopScreen().PopScreen(menustage, root, "Error-004");
+             } catch (Exception e) {
+                 logger.severe("Cannot report error 004" + e.getMessage());
+             }
+             return;
+         }
      }
-
-
-
-
     }
+
 
 

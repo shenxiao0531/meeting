@@ -6,6 +6,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import Error.ErrorController;
 import ScreenNavigator.PopScreen;
+import com.mysql.cj.protocol.Resultset;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.stage.Stage;
@@ -34,23 +35,26 @@ public class SearchData {
         try{
             Logger logger =Logger.getLogger("LoginController");
             Connection con =DriverManager.getConnection(url,user,this.password);
-            String sql="UPDATE MEMBER SET ISLOGIN=0 WHERE ISLOGIN=1 OR INMEETING=1";
-            String sql1="TRUNCATE TABLE ROOM";
+            String sql="UPDATE MEMBER SET ISLOGIN=0 , INMEETING=0 WHERE ISLOGIN=1 OR INMEETING=1";
+            String sql1="DELETE FROM rmem";
+            String sql2="DELETE FROM room";
             con.prepareStatement(sql).executeUpdate();
             con.prepareStatement(sql1).executeUpdate();
+            con.prepareStatement(sql2).executeUpdate();
             logger.info("Reset Success");
         }catch(SQLException ex){
             Logger.getGlobal().log(Level.SEVERE,"Cannot reset\n"+ex.getMessage(),ex);
         }
     }
-    public void SetIsHost(String account){
+    public void SetRole(String account,String role){
         try{
-            Logger logger =Logger.getLogger("LoginController");
-            Connection con=DriverManager.getConnection(url,user,this.password);
-            String sql="UPDATE MEMBER SET ISHOST=? WHERE ACCOUNT=?";
-            PreparedStatement pst=con.prepareStatement(sql);
-            pst.setBoolean(1,true);
-            pst.setString(2,account);
+            Logger logger = Logger.getLogger("LoginController");
+            Connection con = DriverManager.getConnection(url, user, this.password);
+            String sql = "UPDATE MEMBER SET ISHOST=? AND INMEETING=? WHERE ACCOUNT=?";
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setBoolean(1, role.equals("HOST"));
+            pst.setBoolean(2,true);
+            pst.setString(3,account);
             pst.executeUpdate();
         }catch(SQLException ex){
             Logger.getGlobal().log(Level.SEVERE,"Cannot update ishost\n"+ex.getMessage(),ex);
@@ -72,11 +76,18 @@ public class SearchData {
         try {
             Logger logger = Logger.getLogger("LoginController");
             Connection con = DriverManager.getConnection(url, user, this.password);
-            String sql = "SELECT 1 FROM ROOM WHERE HOSTNUM=?";
+            String sql = "SELECT PASSWORD FROM room WHERE HOSTNUM=?";
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1,host_num);
-            int affected_rows=pst.executeUpdate();
-            return affected_rows>0? "FOUND":"NOTFOUND";
+            ResultSet rs = pst.executeQuery();
+            if(rs.next()) {
+                if (rs.getString("PASSWORD") != null)
+                    return rs.getString("PASSWORD");
+                else
+                    return "NotUsePassword";
+            }else{
+                return "NotFound";
+            }
         }catch(SQLException ex){
             Logger.getGlobal().log(Level.SEVERE,"Cannot update offline\n"+ex.getMessage(),ex);
             return "ERROR OCCURED";
