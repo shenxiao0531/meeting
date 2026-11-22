@@ -63,12 +63,14 @@ public class RoomController {
         this.account.setText(host_account);
         if(role.equals("HOST")) {
             onend.setText("结束会议");
+        }
+        else {
+            onend.setText("离开会议");
             onend.setOnAction(event -> {
                 ExitMeeting.run();
                 logger.info("ExitMeeting successfully");
             });
         }
-        else onend.setText("离开会议");
     }
     private void appendMessage(String sender,String message){
         Label msg=new Label(sender+": "+message);

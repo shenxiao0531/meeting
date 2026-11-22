@@ -16,6 +16,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 import javafx.util.Duration;
 import login.LoginController;
 
@@ -237,6 +238,7 @@ public class MainMenuController {
         MeetingRegistry.RoomSession rs = MeetingRegistry.GetMeeting(search_num);
         Logger logger=Logger.getLogger(MainMenuController.class.getName());
         try {
+            menustage=(Stage) password.getScene().getWindow();
             FXMLLoader Loader = new FXMLLoader(getClass().getResource("/Main/Room-view.fxml"));
             Parent root=Loader.load();
             MeetingRegistry.getMember().add(account);
@@ -248,6 +250,7 @@ public class MainMenuController {
             Stage attendeeStage=new Stage();
             attendeeStage.setScene(new Scene(root));
             attendeeStage.show();
+            this.roomstage=attendeeStage;
             menustage.hide();
         }catch (Exception ex) {
             logger.severe(ex.getMessage());
