@@ -244,6 +244,7 @@ public class MainMenuController {
             roomController.bindSession(rs,account);
             roomController.setRole("ATTENDEE");
             roomController.getInfo(search_password,account,search_num);
+            roomController.SetOnExitMeeting(this::TurnToMenu);
             Stage attendeeStage=new Stage();
             attendeeStage.setScene(new Scene(root));
             attendeeStage.show();

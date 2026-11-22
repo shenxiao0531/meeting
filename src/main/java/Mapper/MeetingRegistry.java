@@ -9,6 +9,7 @@ public final class MeetingRegistry {
     public   record RoomSession(String host_num, String host_account, Stage roomstage,
                                 Stage menustage) {}
     public  static   ObservableList<String> member= FXCollections.observableArrayList();
+    public  static  ObservableList<Map<String,String>> chat_history= FXCollections.observableArrayList();
     public  static   Map<String, RoomSession> rooms = new ConcurrentHashMap<>();
     public  static   RoomSession  GetMeeting(String host_num){return rooms.get(host_num);}
     public  static   RoomSession  GetHostMeeting(String host_account){
@@ -23,4 +24,5 @@ public final class MeetingRegistry {
     public static ObservableList<String> getMember() {
             return member;
     }
+    public static ObservableList<Map<String,String>> getChatHistory() {return  chat_history;}
 }

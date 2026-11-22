@@ -14,14 +14,15 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
+import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import Databases_Operation.StoreData;
@@ -39,6 +40,12 @@ public class RoomController {
     private ListView<String> members_list;
     @FXML
     private Button onend;
+    @FXML
+    private TextField chat_input;
+    @FXML
+    private ScrollPane chat_field;
+    @FXML
+    private VBox chat_box;
     public String role;
     public MeetingRegistry.RoomSession roomSession;
     public final ObservableList<String> member= FXCollections.observableArrayList();
@@ -46,6 +53,7 @@ public class RoomController {
     private String meet_password;
     public Runnable runnable;
     public Runnable OnEndMeeting;
+    public Runnable ExitMeeting;
     public void getInfo(String meet_password,String account,String host_num){
         Logger logger=Logger.getLogger("Meeting_Main");
         this.meet_password = meet_password;
@@ -53,8 +61,20 @@ public class RoomController {
         this.meet_num.setText(host_num);
         logger.info("Add host account to list:"+host_account);
         this.account.setText(host_account);
-        if(role.equals("HOST")) onend.setText("结束会议");
+        if(role.equals("HOST")) {
+            onend.setText("结束会议");
+            onend.setOnAction(event -> {
+                ExitMeeting.run();
+                logger.info("ExitMeeting successfully");
+            });
+        }
         else onend.setText("离开会议");
+    }
+    private void appendMessage(String sender,String message){
+        Label msg=new Label(sender+": "+message);
+        msg.setWrapText(true);
+        msg.setMaxWidth(Double.MAX_VALUE);
+        chat_box.getChildren().add(msg);
     }
     public void setRole(String role) {this.role=role;}
     @FXML
@@ -84,6 +104,10 @@ public class RoomController {
                 handleExit();
             });
         });
+        chat_input.setPromptText("说点什么……");
+        chat_box.heightProperty().addListener((observable, oldValue, newValue) -> {
+            chat_field.setVvalue(1.0);
+        });
     }
     private void updateElapsed(){
         long elapsed = Duration.between(start, Instant.now()).getSeconds();
@@ -96,6 +120,16 @@ public class RoomController {
             this.roomSession=roomSession;
             this.host_account=account;
             this.members_list.setItems(MeetingRegistry.getMember());
+            flushMessage();
+    }
+    private void flushMessage(){
+        Logger logger=Logger.getLogger("Meeting_Main");
+        if(!MeetingRegistry.getChatHistory().isEmpty()) {
+            logger.info("Find chat history");
+            for (Map<String,String> msg :MeetingRegistry.getChatHistory()) {
+                 appendMessage(msg.get("sender"),msg.get("message"));
+            }
+        }else {logger.info("Empty chat history"); return ;}
     }
     @FXML
     private void OnReturnButtonClicked(){
@@ -106,6 +140,9 @@ public class RoomController {
     }
     public void SetOnEndMeeting(Runnable action){
         this.OnEndMeeting=action;
+    }
+    public void SetOnExitMeeting(Runnable action){
+        this.ExitMeeting=action;
     }
     public void handleExit(){
         Logger logger=Logger.getLogger("Meeting_Main");
@@ -132,7 +169,22 @@ public class RoomController {
     private void OnEndButtonClicked(){
         if(OnEndMeeting!=null)  OnEndMeeting.run();
     }
-
+    @FXML
+    private void OnSendMessageClicked(){
+        Logger logger=Logger.getLogger("Meeting_Main");
+        chat_input.clear();
+        chat_input.setEffect(null);
+        chat_input.setOnKeyReleased(event -> {
+            if(event.getCode() == KeyCode.ENTER){
+                String input=chat_input.getText();
+                MeetingRegistry.getChatHistory().add(Map.of("sender",this.account.getText(),"message",input));
+                logger.info("Get a message"+input);
+                appendMessage(this.account.getText(),input);
+                chat_input.clear();
+                chat_input.setPromptText("说点什么……");
+            }
+        });
+    }
 
 
 
