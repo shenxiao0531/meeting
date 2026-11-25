@@ -1034,86 +1034,105 @@ sys|schema||mysql.sys|localhost|TRIGGER|G</Grants>
       <Engine>InnoDB</Engine>
       <CollationName>utf8mb4_0900_ai_ci</CollationName>
     </table>
-    <table id="298" parent="292" name="rmem">
+    <table id="298" parent="292" name="reserve">
       <DetailsLevel>3</DetailsLevel>
       <Engine>InnoDB</Engine>
       <CollationName>utf8mb4_0900_ai_ci</CollationName>
     </table>
-    <table id="299" parent="292" name="room">
+    <table id="299" parent="292" name="rmem">
       <DetailsLevel>3</DetailsLevel>
       <Engine>InnoDB</Engine>
       <CollationName>utf8mb4_0900_ai_ci</CollationName>
     </table>
-    <column id="300" parent="297" name="ACCOUNT">
+    <table id="300" parent="292" name="room">
+      <DetailsLevel>3</DetailsLevel>
+      <Engine>InnoDB</Engine>
+      <CollationName>utf8mb4_0900_ai_ci</CollationName>
+    </table>
+    <column id="301" parent="297" name="ACCOUNT">
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="301" parent="297" name="PASSWORD">
+    <column id="302" parent="297" name="PASSWORD">
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="302" parent="297" name="ISHOST">
+    <column id="303" parent="297" name="ISHOST">
       <Position>3</Position>
       <StoredType>tinyint(1)|0s</StoredType>
     </column>
-    <column id="303" parent="297" name="INMEETING">
+    <column id="304" parent="297" name="INMEETING">
       <Position>4</Position>
       <StoredType>tinyint(1)|0s</StoredType>
     </column>
-    <column id="304" parent="297" name="ISLOGIN">
+    <column id="305" parent="297" name="ISLOGIN">
       <Position>5</Position>
       <StoredType>tinyint(1)|0s</StoredType>
     </column>
-    <column id="305" parent="298" name="HOSTNUM">
+    <column id="306" parent="298" name="ACCOUNT">
+      <Position>1</Position>
+      <StoredType>varchar(100)|0s</StoredType>
+    </column>
+    <column id="307" parent="298" name="TIME">
+      <DefaultExpression>CURRENT_TIMESTAMP</DefaultExpression>
+      <NotNull>1</NotNull>
+      <Position>2</Position>
+      <StoredType>datetime|0s</StoredType>
+    </column>
+    <column id="308" parent="298" name="HOSTNUM">
+      <Position>3</Position>
+      <StoredType>varchar(100)|0s</StoredType>
+    </column>
+    <column id="309" parent="299" name="HOSTNUM">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="306" parent="298" name="ACCOUNT">
+    <column id="310" parent="299" name="ACCOUNT">
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="307" parent="298" name="ROLE">
+    <column id="311" parent="299" name="ROLE">
       <DefaultExpression>&apos;Attendence&apos;</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <foreign-key id="308" parent="298" name="fk_rmem_room">
+    <foreign-key id="312" parent="299" name="fk_rmem_room">
       <ColNames>HOSTNUM</ColNames>
       <OnDelete>cascade</OnDelete>
       <RefColNames>HOSTNUM</RefColNames>
       <RefTableName>room</RefTableName>
     </foreign-key>
-    <index id="309" parent="298" name="PRIMARY">
+    <index id="313" parent="299" name="PRIMARY">
       <ColNames>HOSTNUM</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="310" parent="298" name="PRIMARY">
+    <key id="314" parent="299" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="311" parent="299" name="HOSTNUM">
+    <column id="315" parent="300" name="HOSTNUM">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="312" parent="299" name="HOSTNAME">
+    <column id="316" parent="300" name="HOSTNAME">
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="313" parent="299" name="PASSWORD">
+    <column id="317" parent="300" name="PASSWORD">
       <Position>3</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <index id="314" parent="299" name="PRIMARY">
+    <index id="318" parent="300" name="PRIMARY">
       <ColNames>HOSTNUM</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="315" parent="299" name="PRIMARY">
+    <key id="319" parent="300" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>

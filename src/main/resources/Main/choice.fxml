@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.text.*?>
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Meeting_Main.ChoiceController">
+   <children>
+      <Label alignment="CENTER" contentDisplay="CENTER" layoutX="87.0" layoutY="88.0" prefHeight="77.0" prefWidth="181.0" text="选择预定时间">
+         <font>
+            <Font size="28.0" />
+         </font>
+      </Label>
+      <MenuButton layoutX="337.0" layoutY="112.0" mnemonicParsing="false" text="MenuButton">
+        <items>
+          <MenuItem fx:id="hour_05" mnemonicParsing="false" text="30分钟后" />
+          <MenuItem fx:id="hour_1" mnemonicParsing="false" text="1小时后" />
+            <MenuItem fx:id="hour_25"  mnemonicParsing="false" text="2个半小时后" />
+            <MenuItem fx:id="hour_3"  mnemonicParsing="false" text="3小时后" />
+            <MenuItem fx:id="hour_5" mnemonicParsing="false" text="5小时后" />
+        </items>
+      </MenuButton>
+      <Button layoutX="495.0" layoutY="112.0" mnemonicParsing="false" text="确定" />
+      <Label alignment="CENTER" contentDisplay="CENTER" layoutX="87.0" layoutY="215.0" prefHeight="77.0" prefWidth="181.0" text="或具体时间">
+         <font>
+            <Font size="28.0" />
+         </font>
+      </Label>
+      <Label layoutX="403.0" layoutY="240.0" prefHeight="30.0" prefWidth="63.0" text="点" />
+      <TextField fx:id="input_hour" layoutX="337.0" layoutY="239.0" prefHeight="7.0" prefWidth="63.0" />
+      <TextField fx:id="input_min" layoutX="466.0" layoutY="239.0" prefHeight="7.0" prefWidth="63.0" />
+      <Label layoutX="529.0" layoutY="240.0" prefHeight="30.0" prefWidth="63.0" text="分" />
+   </children>
+</AnchorPane>
