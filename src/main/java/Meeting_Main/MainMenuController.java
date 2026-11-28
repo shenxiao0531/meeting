@@ -286,6 +286,21 @@ public class MainMenuController {
              return;
          }
      }
+     @FXML
+    private void OnReserveMeetingButtonClicked(){
+        menustage=(Stage) password.getScene().getWindow();
+        Logger logger=Logger.getLogger(MainMenuController.class.getName());
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/Main/choice.fxml"));
+        try {
+            Parent root=loader.load();
+            Stage choice_stage=new PopScreen().PopScreen(menustage, root, "选择");
+            choice_stage.showAndWait();
+        }catch (IOException e) {
+            logger.severe(e.getMessage());
+        }
+     }
+
+
     }
 
 

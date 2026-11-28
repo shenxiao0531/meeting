@@ -17,7 +17,8 @@
             <Font size="32.0" />
          </font>
       </Button>
-      <Button fx:id="appoint_meeting" layoutX="336.0" layoutY="119.0" mnemonicParsing="false" prefHeight="134.0" prefWidth="173.0" text="预约会议">
+      <Button fx:id="appoint_meeting" layoutX="336.0" layoutY="119.0" mnemonicParsing="false" prefHeight="134.0" prefWidth="173.0" text="预约会议"
+      onAction="#OnReserveMeetingButtonClicked">
          <font>
             <Font size="32.0" />
          </font>
