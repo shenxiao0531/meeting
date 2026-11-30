@@ -2,6 +2,8 @@ package Databases_Operation;
 
 import java.security.PublicKey;
 import java.sql.*;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import Error.ErrorController;
@@ -15,6 +17,7 @@ public class SearchData {
     private final String url="jdbc:mysql://localhost:3306/MEETING";
     private final String user="root";
     private final String password="053107";
+    public record Reservation(int time,LocalDateTime start_time){}
     public String SearchAccount(String account,String password){
         Logger logger =Logger.getGlobal();
         try{
@@ -93,4 +96,30 @@ public class SearchData {
             return "ERROR OCCURED";
         }
     }
+    public Reservation  getLeftSecond(String account){
+        Logger logger = Logger.getLogger("SearchData");
+        logger.info("Get Left_Sec called");
+        Reservation times=null;
+        try {
+            Connection con = DriverManager.getConnection(url, user, this.password);
+            String sql = "SELECT LEFT_SEC,START FROM reserve WHERE ACCOUNT=?";
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setString(1,account);
+            ResultSet rs = pst.executeQuery();
+            if(rs.next())
+                times = new Reservation(rs.getInt("LEFT_SEC"),rs.getTimestamp("START").toLocalDateTime());
+            else
+                times =new Reservation(-1,null);
+            logger.info(times.time+"s\n"+times.start_time);
+            pst.close();
+            return times;
+        }catch(SQLException ex){
+            logger.severe("Cannot connect to database:"+ex.getMessage());
+            return null;
+        }
+    }
+
+
+
+
 }

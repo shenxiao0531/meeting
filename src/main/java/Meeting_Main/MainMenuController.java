@@ -17,10 +17,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.util.Duration;
 import login.LoginController;
 
 import java.io.IOException;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Random;
 import java.util.logging.Level;
@@ -61,7 +62,11 @@ public class MainMenuController {
     private TextField input_num;
     @FXML
     private Label numlabel;
+    @FXML
+    private Label left_time;
     private String account;
+    public int has_meeting;
+    public LocalDateTime last_meeting;
     BooleanProperty verified = new SimpleBooleanProperty(false);
     BooleanProperty roomverified = new SimpleBooleanProperty(false);
     BooleanProperty attendingverified = new SimpleBooleanProperty(false);
@@ -95,9 +100,10 @@ public class MainMenuController {
         turntoroom.visibleProperty().bind(roomverified);
         turntoroom.managedProperty().bind(roomverified);
         Platform.runLater(()->{
-           menustage.setOnCloseRequest((event)->{
-               if(menustage!=null)
+            if(menustage!=null)
+                menustage.setOnCloseRequest((event)->{
                    roomController.handleExit();
+
            });
         });
     }
@@ -221,11 +227,46 @@ public class MainMenuController {
             new Thread(search_task).start();
             search_task.setOnFailed(e -> {logger.severe("Unknown error occurred");});
         }
+        private void calc_time(Logger logger){
+            logger.info("calc time is called");
+            if (last_meeting == null) {
+                logger.info("no valid reservation, skip countdown");
+                left_time.setVisible(false);
+                return;
+            }
+            logger.info("Find reserved meeting and lasts" + has_meeting + "s");
+            left_time.setVisible(true);
+            LocalDateTime final_date=last_meeting.plusSeconds(has_meeting);
+            long  dr=Duration.between(LocalDateTime.now(),final_date).getSeconds();
+            if(dr <0) left_time.setText("0");
+            logger.info("Time Left:"+dr+"s");
+            Timeline timeline = new Timeline(new KeyFrame(javafx.util.Duration.seconds(1), event -> {
+                left_time.setText(String.format("%2d",Duration.between(LocalDateTime.now(),final_date).getSeconds()));
+            }));
+            timeline.setCycleCount((int) dr);
+            timeline.setOnFinished(e -> {
+                logger.info("Finished");
+            });
+            timeline.play();
+            logger.info("Duration:"+dr);
+        }
+
     private void FindExistingRoom(){
         Logger logger=Logger.getLogger(MainMenuController.class.getName());
         MeetingRegistry.RoomSession rs=MeetingRegistry.GetHostMeeting(account);
-        if(rs==null){
-            logger.info("Find no existing room");
+        logger.info("Get Left_Sec:"+has_meeting);
+        logger.info("Get Start_time"+last_meeting);
+        if(has_meeting ==-1 || rs==null) {
+            logger.info("No  meeting");
+            left_time.setVisible(false);
+            return;
+        }
+        else if(has_meeting > -1) {
+            calc_time(logger);
+            return;
+        }
+        else if (rs!=null){
+            logger.info("Find  meeting");
             return;
         }
         logger.info("Find existing room");
@@ -288,19 +329,57 @@ public class MainMenuController {
      }
      @FXML
     private void OnReserveMeetingButtonClicked(){
+         Logger logger=Logger.getLogger(MainMenuController.class.getName());
+         MeetingRegistry.RoomSession rs=MeetingRegistry.GetHostMeeting(account);
+         if(rs!=null||has_meeting!=-1){
+             FXMLLoader loader = new FXMLLoader(getClass().getResource("/Error/Error-view.fxml"));
+             try {
+                 Parent root = loader.load();
+                 ErrorController controller = loader.getController();
+                 controller.setMessage("你有会议正在进行，无法预定会议");
+                 new PopScreen().PopScreen(menustage, root, "Error-006");
+             }catch(Exception e){
+                 logger.severe("Cannot report error 004" + e.getMessage());
+             }
+         }
+         String gene = "";
+         Random rand = new Random();
+         for (int i = 0; i < 6; i++) {
+             gene += String.valueOf(rand.nextInt(10));
+         }
         menustage=(Stage) password.getScene().getWindow();
-        Logger logger=Logger.getLogger(MainMenuController.class.getName());
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/Main/choice.fxml"));
         try {
             Parent root=loader.load();
+            ChoiceController choiceController = loader.getController();
+            choiceController.get_info(this.account,gene);
             Stage choice_stage=new PopScreen().PopScreen(menustage, root, "选择");
             choice_stage.showAndWait();
+            if(!choice_stage.isShowing()) {
+                Task<Void> get_meeting_task = new Task<>() {
+                    @Override
+                    protected Void call() {
+                        SearchData searchData=new SearchData();
+                        SearchData.Reservation rs=searchData.getLeftSecond(account);
+                        has_meeting=rs.time();
+                        last_meeting=rs.start_time();
+                        logger.info("Give has_meeting:"+rs.time());
+                        logger.info("Give last_meeting:"+rs.start_time());
+                        return null;
+                    }
+                };
+                get_meeting_task.setOnSucceeded(e -> {
+                    calc_time(logger);
+                });
+                get_meeting_task.setOnFailed(e -> {
+                    logger.warning("Cannot get meeting time!");
+                });
+                new Thread(get_meeting_task).start();
+            }
         }catch (IOException e) {
-            logger.severe(e.getMessage());
+            logger.severe("Cannot load page reserve"+e.getMessage());
         }
      }
-
-
     }
 
 

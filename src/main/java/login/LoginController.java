@@ -13,6 +13,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import Error.ErrorController;
+
+import java.sql.ResultSet;
+import java.time.LocalDateTime;
 import java.util.logging.Logger;
 
 public class LoginController {
@@ -51,8 +54,21 @@ public class LoginController {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/Main/MainMenu-view.fxml"));
                 try{
                     Parent root=loader.load();
-                    MainMenuController controller=loader.getController();
-                    controller.setShow_msg(account);
+                    MainMenuController maincontroller=loader.getController();
+                    Task<Void> get_meeting_task = new Task<>() {
+                        @Override
+                        protected Void call() {
+                            SearchData searchData=new SearchData();
+                            SearchData.Reservation rs=searchData.getLeftSecond(account);
+                            maincontroller.has_meeting=rs.time();
+                            maincontroller.last_meeting=rs.start_time();
+                            maincontroller.setShow_msg(account);
+                            logger.info("Send has_meeting:"+rs.time());
+                            logger.info("Send last_meeting:"+rs.start_time());
+                            return null;
+                        }
+                    };
+                    new Thread(get_meeting_task).start();
                     main.setScene(new Scene(root));
                 }catch(Exception ex){
                     logger.severe("Canot load menu page\n"+ex.getMessage());

@@ -1,6 +1,9 @@
 package Meeting_Main;
 
+import Databases_Operation.StoreData;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import login.Notification;
 
@@ -8,11 +11,15 @@ import java.awt.*;
 import java.util.logging.Logger;
 
 public class ChoiceController {
-    @FXML
-    private TextField input_hour;
-    @FXML
-    private TextField input_min;
+@FXML
+private Button confirm;
     private int choice;
+    private String account;
+    private String host_num;
+    public void get_info(String account, String host_num) {
+        this.account = account;
+        this.host_num = host_num;
+    }
     public double get_wait_time_min(){
         double [] min =new double[]{30,60,150,180,300,0.16};
         return min[choice];
@@ -21,8 +28,22 @@ public class ChoiceController {
     private void OnTimeConfirmButtonClicked(){
         Logger logger=Logger.getLogger("Meeting_Main");
         logger.info("Get Time:"+this.get_wait_time_min());
-        new Notification(this.get_wait_time_min()).Notify();
-        this.input_hour.getScene().getWindow().hide();
+        Task<Void> task = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                new StoreData(null,null).store_reserved(account,(int)(get_wait_time_min()*60),host_num);
+                new Notification(get_wait_time_min(),account).Notify();
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> {
+            logger.info("Time:"+this.get_wait_time_min()+"is waiting now");
+            confirm.getScene().getWindow().hide();
+        });
+        task.setOnFailed(e -> {
+            logger.warning("Time:"+this.get_wait_time_min()+"failed");
+        });
+        new Thread(task).start();
     }
     @FXML
     private void min_30(){

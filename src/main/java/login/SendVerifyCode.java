@@ -14,7 +14,6 @@ public class SendVerifyCode {
     public String from = "exxs_0107@qq.com";
     public String to ;
     private  Logger logger = Logger.getLogger(LoginController.class.getName());
-
     public SendVerifyCode(String email_address) {
         this.email_address = email_address;
         this.to=email_address;

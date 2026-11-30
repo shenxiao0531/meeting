@@ -2,6 +2,9 @@ package Databases_Operation;
 
 import javax.swing.plaf.synth.SynthRadioButtonMenuItemUI;
 import java.sql.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -71,7 +74,21 @@ public class StoreData {
 
 
     }
+    public void store_reserved(String account,int second,String host_num){
+        Logger logger =Logger.getGlobal();
+        try {
+            Connection con = DriverManager.getConnection(url, user, password);
+            String sql="INSERT INTO reserve(ACCOUNT,LEFT_SEC,HOSTNUM,START) VALUES(?,?,?,NOW())";
+            PreparedStatement pst=con.prepareStatement(sql);
+            pst.setString(1,account);
+            pst.setInt(2,second);
+            pst.setString(3,host_num);
+            pst.executeUpdate();
+        }catch(SQLException ex){
+            logger.severe("Cannot connect to database:"+ex.getMessage());
+        }
 
+    }
 
 
 }

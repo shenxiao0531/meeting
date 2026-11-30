@@ -8,10 +8,12 @@ import java.util.logging.Logger;
 
 public class Notification {
     private double minute;
+    private String account;
     Logger logger = Logger.getLogger(Notification.class.getName());
 
-    public Notification(double minute) {
+    public Notification(double minute,String account) {
         this.minute = minute;
+        this.account = account;
     }
 
     Path ps_path = Paths.get("scripts/reminder.ps1").toAbsolutePath();
@@ -24,7 +26,7 @@ public class Notification {
                 "-NonInteractive",
                 "-ExecutionPolicy", "Bypass",
                 "-File", ps_path.toString(),
-                String.valueOf(minute)
+                String.valueOf(minute),account
         };
         try {
             ProcessBuilder pb = new ProcessBuilder(command);
