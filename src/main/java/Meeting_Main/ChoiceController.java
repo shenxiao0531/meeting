@@ -4,6 +4,8 @@ import Databases_Operation.StoreData;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.TextField;
 import login.Notification;
 
@@ -13,6 +15,8 @@ import java.util.logging.Logger;
 public class ChoiceController {
 @FXML
 private Button confirm;
+@FXML
+private MenuButton time_choose;
     private int choice;
     private String account;
     private String host_num;
@@ -48,26 +52,32 @@ private Button confirm;
     @FXML
     private void min_30(){
         this.choice=0;
+        this.time_choose.setText("30m");
     }
     @FXML
     private void min_60(){
         this.choice=1;
+        this.time_choose.setText("60m");
     }
     @FXML
     private void min_150(){
         this.choice=2;
+        this.time_choose.setText("150m");
     }
     @FXML
     private void min_180(){
         this.choice=3;
+        this.time_choose.setText("180m");
     }
     @FXML
     private void min_300(){
         this.choice=4;
+        this.time_choose.setText("300m");
     }
     @FXML
     private void demonstrate(){
         this.choice=5;
+        this.time_choose.setText("10s");
     }
 
 

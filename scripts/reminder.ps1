@@ -3,7 +3,7 @@
   [Parameter(Mandatory=$true,position=1)][String]$Account
 )
 
-Start-Sleep -Seconds ($Minute*60)
+Start-Sleep -Seconds ($Minute*60-3)
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 

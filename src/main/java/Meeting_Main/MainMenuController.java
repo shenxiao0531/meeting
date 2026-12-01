@@ -1,5 +1,6 @@
 package Meeting_Main;
 
+import Databases_Operation.StoreData;
 import Mapper.MeetingRegistry;
 import ScreenNavigator.ChangeNavi;
 import ScreenNavigator.PopScreen;
@@ -65,6 +66,7 @@ public class MainMenuController {
     @FXML
     private Label left_time;
     private String account;
+    private String global_gene;
     public int has_meeting;
     public LocalDateTime last_meeting;
     BooleanProperty verified = new SimpleBooleanProperty(false);
@@ -155,8 +157,9 @@ public class MainMenuController {
             FXMLLoader Loader= new FXMLLoader(getClass().getResource("/Main/Room-view.fxml"));
             Parent root = Loader.load();
             roomController = Loader.getController();
-            roomController.setRole("Host");
+            roomController.setRole("HOST");
             roomController.getInfo(host_password,account,gene_num.getText());
+            roomController.start_Meeting();
             roomController.setOnReturn(this::TurnToMenu);
             roomController.SetOnEndMeeting(this::ShutToMenu);
             roomstage=new Stage();
@@ -241,11 +244,32 @@ public class MainMenuController {
             if(dr <0) left_time.setText("0");
             logger.info("Time Left:"+dr+"s");
             Timeline timeline = new Timeline(new KeyFrame(javafx.util.Duration.seconds(1), event -> {
-                left_time.setText(String.format("%2d",Duration.between(LocalDateTime.now(),final_date).getSeconds()));
+                left_time.setText(String.format("您的预定会议还剩下%2ds",Duration.between(LocalDateTime.now(),final_date).getSeconds()));
             }));
             timeline.setCycleCount((int) dr);
             timeline.setOnFinished(e -> {
                 logger.info("Finished");
+                left_time.setVisible(false);
+                FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/Main/Room-view.fxml"));
+                try{
+                    Parent root =fxmlLoader.load();
+                    roomController = fxmlLoader.getController();
+                    roomController.setRole("HOST");
+                    roomController.getInfo(null,this.account,this.global_gene);
+                    roomController.start_Meeting();
+                    roomController.setOnReturn(this::TurnToMenu);
+                    roomController.SetOnEndMeeting(this::ShutToMenu);
+                    roomstage=new Stage();
+                    roomstage.setScene(new Scene(root));
+                    roomstage.show();
+                    menustage.hide();
+                    Mapper.MeetingRegistry.RoomSession roomSession =MeetingRegistry.register(global_gene,this.account,roomstage,menustage);
+                    MeetingRegistry.getMember().add(account);
+                    roomController.bindSession(roomSession,account);
+                    Logger.getLogger(MainMenuController.class.getName()).log(Level.INFO, "Room Created\n");
+                }catch(Exception e1){
+                    logger.warning("Cannot create reserve meeting:"+e1.getMessage());
+                }
             });
             timeline.play();
             logger.info("Duration:"+dr);
@@ -256,17 +280,13 @@ public class MainMenuController {
         MeetingRegistry.RoomSession rs=MeetingRegistry.GetHostMeeting(account);
         logger.info("Get Left_Sec:"+has_meeting);
         logger.info("Get Start_time"+last_meeting);
-        if(has_meeting ==-1 || rs==null) {
+        if(has_meeting ==-1 && rs==null) {
             logger.info("No  meeting");
             left_time.setVisible(false);
             return;
         }
         else if(has_meeting > -1) {
             calc_time(logger);
-            return;
-        }
-        else if (rs!=null){
-            logger.info("Find  meeting");
             return;
         }
         logger.info("Find existing room");
@@ -347,6 +367,7 @@ public class MainMenuController {
          for (int i = 0; i < 6; i++) {
              gene += String.valueOf(rand.nextInt(10));
          }
+         this.global_gene=gene;
         menustage=(Stage) password.getScene().getWindow();
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/Main/choice.fxml"));
         try {

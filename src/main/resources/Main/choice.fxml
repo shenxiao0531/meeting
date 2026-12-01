@@ -14,7 +14,7 @@
             <Font size="28.0" />
          </font>
       </Label>
-      <MenuButton layoutX="321.0" layoutY="186.0" mnemonicParsing="false" text="点击选择时间">
+      <MenuButton fx:id="time_choose" layoutX="321.0" layoutY="186.0" mnemonicParsing="false" text="点击选择时间">
         <items>
           <MenuItem fx:id="hour_05" mnemonicParsing="false" onAction="#min_30" text="30分钟后" />
           <MenuItem fx:id="hour_1" mnemonicParsing="false" onAction="#min_60" text="1小时后" />

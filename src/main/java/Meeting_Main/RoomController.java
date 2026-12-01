@@ -72,6 +72,23 @@ public class RoomController {
             });
         }
     }
+    public void start_Meeting(){
+        String code=meet_num.getText();
+        String host=host_account;
+        String pwd=meet_password;
+        Logger.getGlobal().info("startMeeting: code=" + code + ", host=" + host + ", pwd=" + pwd);
+        Task<Void> add_meeting=new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                StoreData sd=new StoreData(null,null);
+                sd.Store_Meeting(code,host,pwd);
+                return null;
+            }
+        };
+        add_meeting.setOnSucceeded(event -> {Logger.getGlobal().log(Level.INFO,"Add meeting to store");});
+        add_meeting.setOnFailed(event -> {Logger.getGlobal().log(Level.WARNING,"Failed to add meeting to store");});
+        new Thread(add_meeting).start();
+    }
     private void appendMessage(String sender,String message){
         Label msg=new Label(sender+": "+message);
         msg.setWrapText(true);
@@ -88,17 +105,6 @@ public class RoomController {
         }));
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
-        Task<Void> add_meeting=new Task<Void>() {
-            @Override
-            protected Void call() throws Exception {
-                StoreData sd=new StoreData(null,null);
-                sd.Store_Meeting(meet_num.getText(),host_account,meet_password);
-                return null;
-            }
-        };
-        add_meeting.setOnSucceeded(event -> {Logger.getGlobal().log(Level.INFO,"Add meeting to store");});
-        add_meeting.setOnFailed(event -> {Logger.getGlobal().log(Level.WARNING,"Failed to add meeting to store");});
-        new Thread(add_meeting).start();
         Platform.runLater(()->{
                  Stage main=(Stage) show_time.getScene().getWindow();
             main.setOnCloseRequest(event -> {
