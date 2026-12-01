@@ -1,2 +1,0 @@
-DELETE FROM rmem;
-DELETE FROM room;
